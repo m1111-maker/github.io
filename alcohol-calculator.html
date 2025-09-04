@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酒精量计算器</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#F97316',
+                        neutral: '#64748B',
+                        light: '#F8FAFC',
+                        dark: '#1E293B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .card-shadow {
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            }
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/50 focus:border-primary focus:outline-none;
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-in-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-light to-blue-50 min-h-screen font-sans text-dark flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-10">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-glass text-secondary text-2xl"></i>
+                <h1 class="text-xl md:text-2xl font-bold text-dark">酒精量计算器</h1>
+            </div>
+            <div class="text-sm text-neutral">
+                科学计算 · 健康饮酒
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="flex-grow container mx-auto px-4 py-8 md:py-16 flex flex-col items-center justify-center">
+        <!-- 计算器卡片 -->
+        <div class="w-full max-w-md bg-white rounded-2xl card-shadow overflow-hidden transform transition-all duration-300 hover:scale-[1.01]">
+            <!-- 卡片头部 -->
+            <div class="bg-primary/10 px-6 py-5 border-b border-primary/20">
+                <h2 class="text-xl font-semibold text-dark flex items-center gap-2">
+                    <i class="fa fa-calculator text-primary"></i>
+                    酒精含量计算
+                </h2>
+                <p class="text-sm text-neutral mt-1">输入酒精度数和容量，计算实际酒精含量</p>
+            </div>
+            
+            <!-- 计算表单 -->
+            <div class="p-6">
+                <form id="alcoholForm" class="space-y-5">
+                    <!-- 酒精度数输入 -->
+                    <div class="space-y-2">
+                        <label for="alcoholContent" class="block text-sm font-medium text-neutral">
+                            酒精度数 (%)
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa fa-percent text-neutral/60"></i>
+                            </div>
+                            <input 
+                                type="number" 
+                                id="alcoholContent" 
+                                min="0" 
+                                max="100" 
+                                step="0.1" 
+                                required
+                                class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 input-focus transition-all"
+                                placeholder="例如：4.5"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- 容量输入和单位选择 -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-neutral">
+                            容量
+                        </label>
+                        <div class="flex gap-3">
+                            <div class="relative flex-grow">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="fa fa-flask text-neutral/60"></i>
+                                </div>
+                                <input 
+                                    type="number" 
+                                    id="volume" 
+                                    min="0" 
+                                    step="0.1" 
+                                    required
+                                    class="w-full pl-10 pr-4 py-3 rounded-lg border border-gray-300 input-focus transition-all"
+                                    placeholder="例如：500"
+                                >
+                            </div>
+                            
+                            <!-- 单位选择器 -->
+                            <div class="relative w-32">
+                                <select 
+                                    id="unit" 
+                                    class="w-full appearance-none pl-4 pr-10 py-3 rounded-lg border border-gray-300 input-focus transition-all bg-white"
+                                >
+                                    <option value="ml">毫升 (ml)</option>
+                                    <option value="liang">两</option>
+                                </select>
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                    <i class="fa fa-chevron-down text-neutral/60 text-xs"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 计算按钮 -->
+                    <button 
+                        type="submit" 
+                        class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-3 px-4 rounded-lg transition-all duration-300 flex items-center justify-center gap-2 transform hover:translate-y-[-2px]"
+                    >
+                        <i class="fa fa-calculator"></i>
+                        计算酒精量
+                    </button>
+                </form>
+                
+                <!-- 结果显示区域 -->
+                <div id="result" class="mt-6 hidden">
+                    <div class="p-5 bg-blue-50 rounded-xl border border-primary/20 animate-fade-in">
+                        <h3 class="text-sm font-medium text-neutral mb-3 flex items-center gap-1">
+                            <i class="fa fa-check-circle text-primary"></i>
+                            计算结果
+                        </h3>
+                        <div class="flex items-end gap-2">
+                            <span id="resultValue" class="text-3xl font-bold text-primary">0</span>
+                            <span class="text-neutral mb-1">克</span>
+                        </div>
+                        <p id="formula" class="text-xs text-neutral/80 mt-2">
+                            计算公式：酒精度数 × 0.01 × 毫升数 × 0.8
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 信息提示卡片 -->
+        <div class="w-full max-w-md mt-6 bg-white/80 backdrop-blur-sm rounded-xl p-5 card-shadow">
+            <h3 class="text-sm font-medium text-dark flex items-center gap-2 mb-2">
+                <i class="fa fa-info-circle text-secondary"></i>
+                健康提示
+            </h3>
+            <ul class="text-sm text-neutral space-y-1 list-disc list-inside">
+                <li>成年男性一天饮用酒精量不超过25克</li>
+                <li>成年女性一天饮用酒精量不超过15克</li>
+                <li>过量饮酒有害健康，请适量饮用</li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white/70 py-6">
+        <div class="container mx-auto px-4 text-center text-sm">
+            <p>酒精量计算器 &copy; 2023 | 科学饮酒，健康生活</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 获取DOM元素
+        const form = document.getElementById('alcoholForm');
+        const alcoholContentInput = document.getElementById('alcoholContent');
+        const volumeInput = document.getElementById('volume');
+        const unitSelect = document.getElementById('unit');
+        const resultDiv = document.getElementById('result');
+        const resultValue = document.getElementById('resultValue');
+        const formulaText = document.getElementById('formula');
+        
+        // 计算酒精量的函数
+        function calculateAlcohol() {
+            // 获取输入值
+            const alcoholContent = parseFloat(alcoholContentInput.value);
+            const volume = parseFloat(volumeInput.value);
+            const unit = unitSelect.value;
+            
+            // 验证输入
+            if (isNaN(alcoholContent) || isNaN(volume) || alcoholContent < 0 || volume < 0) {
+                alert('请输入有效的数值');
+                return null;
+            }
+            
+            // 根据单位计算实际毫升数
+            let actualVolume;
+            if (unit === 'liang') {
+                // 1两 = 50毫升
+                actualVolume = volume * 50;
+            } else {
+                actualVolume = volume;
+            }
+            
+            // 应用公式计算：酒精度数×0.01×毫升数×0.8
+            const alcoholAmount = alcoholContent * 0.01 * actualVolume * 0.8;
+            
+            // 更新公式显示
+            updateFormulaText(unit);
+            
+            // 返回保留两位小数的结果
+            return parseFloat(alcoholAmount.toFixed(2));
+        }
+        
+        // 更新公式显示文本
+        function updateFormulaText(unit) {
+            if (unit === 'liang') {
+                formulaText.textContent = '计算公式：酒精度数 × 0.01 × (两 × 50) × 0.8';
+            } else {
+                formulaText.textContent = '计算公式：酒精度数 × 0.01 × 毫升数 × 0.8';
+            }
+        }
+        
+        // 表单提交处理
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); // 阻止表单默认提交行为
+            
+            const result = calculateAlcohol();
+            
+            if (result !== null) {
+                // 显示结果
+                resultValue.textContent = result;
+                
+                // 显示结果区域
+                resultDiv.classList.remove('hidden');
+                
+                // 平滑滚动到结果区域
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // 添加数值变化动画效果
+                animateValue(resultValue, 0, result, 1000);
+            }
+        });
+        
+        // 数值变化动画函数
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                element.textContent = (progress * (end - start) + start).toFixed(2);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+        
+        // 输入变化时实时计算
+        function handleInputChange() {
+            // 只有当两个输入框都有值时才实时计算
+            if (alcoholContentInput.value && volumeInput.value) {
+                const result = calculateAlcohol();
+                if (result !== null) {
+                    resultValue.textContent = result;
+                    resultDiv.classList.remove('hidden');
+                }
+            }
+        }
+        
+        // 为输入框和单位选择器添加实时计算功能
+        [alcoholContentInput, volumeInput, unitSelect].forEach(element => {
+            element.addEventListener('input', handleInputChange);
+        });
+        
+        // 单位变化时更新公式显示
+        unitSelect.addEventListener('change', function() {
+            updateFormulaText(this.value);
+        });
+    </script>
+</body>
+</html>
